@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>270</width>
-    <height>548</height>
+    <height>591</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -150,6 +150,9 @@
     </item>
    </widget>
    <widget class="QLabel" name="label_score2">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>20</x>
@@ -163,6 +166,9 @@
     </property>
    </widget>
    <widget class="QLabel" name="label_score3">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>20</x>
@@ -176,6 +182,9 @@
     </property>
    </widget>
    <widget class="QLabel" name="label_score4">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>20</x>
@@ -190,7 +199,7 @@
    </widget>
    <widget class="QLineEdit" name="input_score2">
     <property name="enabled">
-     <bool>true</bool>
+     <bool>false</bool>
     </property>
     <property name="geometry">
      <rect>
@@ -205,6 +214,9 @@
     </property>
    </widget>
    <widget class="QLineEdit" name="input_score3">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>90</x>
@@ -219,7 +231,7 @@
    </widget>
    <widget class="QLineEdit" name="input_score4">
     <property name="enabled">
-     <bool>true</bool>
+     <bool>false</bool>
     </property>
     <property name="geometry">
      <rect>
@@ -351,7 +363,7 @@ Average Attempts: 2.2</string>
     <property name="geometry">
      <rect>
       <x>20</x>
-      <y>380</y>
+      <y>390</y>
       <width>231</width>
       <height>22</height>
      </rect>
@@ -398,7 +410,7 @@ Average Attempts: 2.2</string>
     <property name="geometry">
      <rect>
       <x>20</x>
-      <y>410</y>
+      <y>420</y>
       <width>231</width>
       <height>61</height>
      </rect>
@@ -416,13 +428,13 @@ Test 1: 65 80 99 -- (99/100)</string>
     <property name="geometry">
      <rect>
       <x>20</x>
-      <y>460</y>
-      <width>101</width>
+      <y>480</y>
+      <width>81</width>
       <height>23</height>
      </rect>
     </property>
     <property name="text">
-     <string>Make Changes</string>
+     <string>Edit Entry</string>
     </property>
    </widget>
   </widget>
