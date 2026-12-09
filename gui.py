@@ -175,7 +175,7 @@ class Ui_MainWindow(object):
         self.combo_student.setItemText(0, _translate("MainWindow", "Select Student"))
         self.label_max_score.setText(_translate("MainWindow", "Max Score:"))
         self.label_student_info.setText(_translate("MainWindow", "Name: Jim Bob\n"
-"Current Grade: 95 (A)\n"
+"Current Grade: 95.00% (A)\n"
 "Test 1: 65 80 99 -- (99/100)"))
         self.button_edit.setText(_translate("MainWindow", "Edit Entry"))
 

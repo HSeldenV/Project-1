@@ -417,7 +417,7 @@ Average Attempts: 2.2</string>
     </property>
     <property name="text">
      <string>Name: Jim Bob
-Current Grade: 95 (A)
+Current Grade: 95.00% (A)
 Test 1: 65 80 99 -- (99/100)</string>
     </property>
     <property name="alignment">
