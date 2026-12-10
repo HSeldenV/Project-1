@@ -11,6 +11,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.setupUi(self)
         self.read_grades()
         self.save_file = 'gradebook.csv'
+        self.data = dict()
 
         self.combo_attempts.currentIndexChanged.connect(lambda : self.update_combo())
         self.button_save.clicked.connect(lambda : self.write_grade())
@@ -79,25 +80,33 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.name = self.input_name.text() #FIXME: NAME RULES
 
         self.assignment = self.input_assignment.text()
-        self.max_score = self.input_max_score.text()
+        self.max_score = int(self.input_max_score.text())
 
         self.score1 = int(self.input_score1.text()) #FIXME: RAISE VALUEERROR
 
-        if int(self.combo_attempts) > 1:
-            self.label_score2.setEnabled(True)
-            self.input_score2.setEnabled(True)
+        if self.combo_index > 0:
             self.score2 = int(self.input_score2.text())
 
-            if int(self.combo_attempts) > 2:
-                self.label_score3.setEnabled(True)
-                self.input_score3.setEnabled(True)
+            if self.combo_index > 1:
                 self.score3 = int(self.input_score3.text())
 
-                if int(self.combo_attempts) == 4:
-                    self.label_score4.setEnabled(True)
-                    self.input_score4.setEnabled(True)
+                if self.combo_index == 3:
+                    self.score4 = int(self.input_score4.text())
+                else:
+                    self.score4 = '-'
 
-        self.best_score = max((self.score1, self.score2, self.score3, self.score4))
+            else:
+                self.score3 = '-'
+                self.score4 = '-'
+
+        else:
+            self.score2 = '-'
+            self.score3 = '-'
+            self.score4 = '-'
+
+        self.scores = [self.score1, self.score2, self.score3, self.score4]
+        self.scores = [num for num in self.scores[:] if type(num) == int]
+        self.best_score = max(self.scores)
         self.percentage = f'{self.best_score / self.max_score * 100:.2f}%'
 
 
@@ -111,6 +120,8 @@ class Logic(QMainWindow, Ui_MainWindow):
                     continue
                 else:
                     self.data[self.assignment][student][5] = f'{self.data[self.assignment][student][4] / self.max_score:.2f}%'
+        elif self.assignment not in self.data:
+            self.data[self.assignment] = dict()
 
         self.data[self.assignment]['Max Score'] = self.max_score
         self.data[self.assignment][self.name] = [self.score1, self.score2, self.score3, self.score4, self.best_score, self.percentage]
