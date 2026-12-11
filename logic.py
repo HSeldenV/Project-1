@@ -67,10 +67,11 @@ class Logic(QMainWindow, Ui_MainWindow):
         '''
         Read grades from the CSV save file and build 
         1) the gradebook dictionary called self.data 
-        2) the list of students called self.student_list
+        2) student dictionary called self.students
         '''
 
         self.data = {}
+        self.students = {'Total Points' : 0}
 
         try:
             # Read CSV
@@ -83,12 +84,18 @@ class Logic(QMainWindow, Ui_MainWindow):
                         entry_assignment = row[1]
                         entry_max_score = int(row[3])
                         self.data[entry_assignment] = {'Max Score' : entry_max_score}
+                        self.students['Total Points'] += entry_max_score
                         continue
                     
                     # Student Information
                     student = row[0]
                     grades = [num if type(num) == str else float(num) for num in row[1:]]
                     self.data[entry_assignment][student] = grades
+                    best_score = row[5]
+                    if student in self.students:
+                        self.students[student] += best_score
+                    else:
+                        self.students[student] = best_score
 
         except FileNotFoundError:
             font = QtGui.QFont()
@@ -96,6 +103,7 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.label_info.setFont(font)
             self.label_info.setStyleSheet('')
             self.label_info.setText('No gradebook found.\nWill create new file upon saving.')
+            self.students = {'Total Points' : 0}
 
 
     def read_input(self) -> None:
@@ -104,23 +112,16 @@ class Logic(QMainWindow, Ui_MainWindow):
 
         :raises TypeError: If name is empty or contains a digit 
         :raises TypeError: If assignment is empty
-        :raises TypeError: If max score or scores are empty or contain a letter
+        :raises TypeError: If max score is empty
+        :raises ValueError: If max score is not positive int
+        :raises ValueError: If input scores are not positive ints
         '''
-        # Check and save name input
-        self.name = self.input_name.text().strip()
-        if len(self.name) == 0:
-            raise TypeError('No Name Input')
-
-        if search(r'\d', self.name) or len(self.name) == 0:
-            raise TypeError('Digit in Name Input')
-
-        ' '.join(self.name.split())
-        self.name.title()
-
         # Check and save assignment input
         self.assignment = self.input_assignment.text().strip()
         if len(self.assignment) == 0:
-            raise TypeError('No Assignment Input')
+            self.error_text = 'Input Assignment Name'
+            self.input_assignment.setFocus()
+            raise TypeError()
         
         assignment = self.assignment.split()
         assignment = [word.title() if word[0].isalpha() else word for word in assignment[:]]
@@ -129,26 +130,103 @@ class Logic(QMainWindow, Ui_MainWindow):
         # Check and save max score input
         self.max_score = self.input_max_score.text()
         if len(self.max_score) == 0:
-            raise TypeError('No Max Score Input. Use 0 for Extra Credit.')
-        for digit in self.max_score:
-            if not digit.isdigit():
-                raise TypeError('Invalid Max Score Input')
+            self.error_text = 'Input Max Score. Use 0 for Extra Credit.'
+            self.input_max_score.setFocus()
+            raise TypeError()
+
+        try:
+            self.max_score = int(self.max_score)
+            if self.max_score < 0:
+                raise ValueError
+
+        except ValueError:
+            self.error_text = 'Invalid Max Score Input'
+            self.input_max_score.setFocus()
+            raise ValueError
+        
+        if self.max_score == self.students['Total Points'] == 0:
+            self.error_text = 'Add Assignments Before Extra Credit'
+
+        # Check and save name input
+        self.name = self.input_name.text().strip()
+        if len(self.name) == 0:
+            self.error_text = 'Input Student Name'
+            self.input_name.setFocus()
+            raise TypeError()
+
+        if search(r'\d', self.name):
+            self.error_text ='Invalid Name Input'
+            self.input_name.setFocus()
+            raise TypeError()
+
+        ' '.join(self.name.split())
+        self.name.title()
 
         # Check and save score inputs
         self.score1 = self.input_score1.text().strip()
-        if search('[a-zA-Z]', self.score1):
-            raise TypeError('Invalid Score 1 Input')
-        
+
+        try:
+            self.score1 = float(self.score1)
+
+        except ValueError:
+            self.error_text = 'Invalid Score 1 Input'
+            self.input_score1.setFocus()
+            raise ValueError
+
+        else:
+            if self.score1 < 0:
+                self.error_text = 'NO NEGATIVE SCORES.\nYOU ARE A VILE CREATURE.'
+                self.input_score1.setFocus()
+                raise ValueError
 
         self.combo_index = self.combo_attempts.currentIndex()
         if self.combo_index > 0:
-            self.score2 = float(self.input_score2.text())
+            self.score2 = self.input_score2.text().strip()
+            try:
+                self.score2 = float(self.score2)
+
+            except ValueError:
+                self.error_text = 'Invalid Score 2 Input'
+                self.input_score2.setFocus()
+                raise ValueError
+
+            else:
+                if self.score2 < 0:
+                    self.error_text = 'NO NEGATIVE SCORES.\nYOU ARE A VILE CREATURE.'
+                    self.input_score2.setFocus()
+                    raise ValueError
 
             if self.combo_index > 1:
-                self.score3 = float(self.input_score3.text())
+                self.score3 = self.input_score3.text().strip()
+                try:
+                    self.score3 = float(self.score3)
+
+                except ValueError:
+                    self.error_text = 'Invalid Score 3 Input'
+                    self.input_score3.setFocus()
+                    raise ValueError
+
+                else:
+                    if self.score3 < 0:
+                        self.error_text = 'NO NEGATIVE SCORES.\nYOU ARE A VILE CREATURE.'
+                        self.input_score3.setFocus()
+                        raise ValueError
 
                 if self.combo_index == 3:
-                    self.score4 = float(self.input_score4.text())
+                    self.score4 = self.input_score4.text().strip()
+                    try:
+                        self.score4 = float(self.score4)
+
+                    except ValueError:
+                        self.error_text = 'Invalid Score 4 Input'
+                        self.input_score4.setFocus()
+                        raise ValueError
+
+                    else:
+                        if self.score4 < 0:
+                            self.error_text = 'NO NEGATIVE SCORES.\nYOU ARE A VILE CREATURE.'
+                            self.input_score4.setFocus()
+                            raise ValueError
                 else:
                     self.score4 = '-'
 
@@ -174,7 +252,25 @@ class Logic(QMainWindow, Ui_MainWindow):
         '''
         Write grades to save file. 
         '''
-        self.read_input()
+        try:
+            self.read_input()
+
+        except TypeError:
+            font = QtGui.QFont()
+            font.setBold(True)
+            self.label_info.setFont(font)
+            self.label_info.setStyleSheet('color: red')
+            self.label_info.setText(self.error_text)
+            return
+        
+        except ValueError:
+            font = QtGui.QFont()
+            font.setBold(True)
+            self.label_info.setFont(font)
+            self.label_info.setStyleSheet('color: red')
+            self.label_info.setText(self.error_text)
+            return
+
         self.read_grades()
 
         # Check if assignment max score is updated
@@ -221,6 +317,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.label_info.setFont(font)
         self.label_info.setStyleSheet('color:  green')
         self.label_info.setText('Save Successful')
+        self.input_name.setFocus()
 
     
     def load_student(self):
