@@ -308,14 +308,20 @@ class Logic(QMainWindow, Ui_MainWindow):
         if self.editing:     
             self.combo_assignment.setEnabled(True)
             self.combo_student.setEnabled(True)
+            self.input_name.setEnabled(True)
+            self.input_assignment.setEnabled(True)
+            self.input_max_score.setEnabled(True)
                
             if int(self.input_max_score.text()) != self.selected_max_score:
                 self.data[self.selected_assignment]['Max Sc0re'] = int(self.input_max_score.text())
             
             if self.assignment != self.selected_assignment:
                 remove_index = True
-                self.data[self.assignment] = self.data[self.selected_assignment]
-                del self.data[self.selected_assignment]
+                if self.assignment in self.data:
+                    self.data[self.assignment][self.selected_student] = self.data[self.selected_assignment].pop(self.selected_student)
+                else:
+                    self.data[self.assignment] = self.data[self.selected_assignment]
+                    del self.data[self.selected_assignment]
 
         if not (self.name in self.students):
             self.combo_student.addItem(self.name)
@@ -355,7 +361,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         
         # Reset inputs, keep assignment name and max score
         if remove_index:
-            index: int = self.combo_assignment.currentIndex()
+            index = self.combo_assignment.currentIndex()
             self.combo_assignment.removeItem(index)
             remove_index = False
         self.editing = False
@@ -412,7 +418,8 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.button_edit.setEnabled(False)
 
         else:
-            self.button_edit.setEnabled(True)
+            if self.combo_student.currentIndex() != 0:
+                self.button_edit.setEnabled(True)
             self.selected_assignment = self.combo_assignment.currentText()
             num_students = len(self.data[self.selected_assignment]) - 2
             class_points = 0
@@ -448,7 +455,10 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.read_grades()
         if self.combo_student.currentIndex() == 0:
             self.label_student_info.setText('')
+            self.button_edit.setEnabled(False)
         else:
+            if self.combo_assignment.currentIndex() != 0:
+                self.button_edit.setEnabled(True)
             self.selected_student = self.combo_student.currentText()
             max_points = self.students['Total Points']
             percent = float(self.students[self.selected_student]) / max_points
@@ -485,6 +495,10 @@ class Logic(QMainWindow, Ui_MainWindow):
         Edit assignment/student entries shown from drop down menus
         '''
         self.editing = True
+
+        self.input_name.setEnabled(False)
+        self.input_assignment.setEnabled(False)
+        self.input_max_score.setEnabled(False)
         
         self.label_info.setStyleSheet('')
         font = QtGui.QFont()
@@ -521,7 +535,7 @@ class Logic(QMainWindow, Ui_MainWindow):
                     self.input_score2.setText(str(attempts[1]))
                 if len(attempts) >= 3:
                     self.combo_attempts.setCurrentIndex(2)
-                    self.input_score2.setText(str(attempts[2]))
+                    self.input_score3.setText(str(attempts[2]))
                 if len(attempts) == 4:
                     self.combo_attempts.setCurrentIndex(3)
-                    self.input_score2.setText(str(attempts[3]))
+                    self.input_score4.setText(str(attempts[3]))
