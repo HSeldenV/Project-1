@@ -12,9 +12,9 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(270, 591)
-        MainWindow.setMinimumSize(QtCore.QSize(270, 300))
-        MainWindow.setMaximumSize(QtCore.QSize(270, 1000))
+        MainWindow.resize(270, 590)
+        MainWindow.setMinimumSize(QtCore.QSize(270, 590))
+        MainWindow.setMaximumSize(QtCore.QSize(270, 590))
         MainWindow.setStyleSheet("")
         self.centralwidget = QtWidgets.QWidget(parent=MainWindow)
         self.centralwidget.setObjectName("centralwidget")
@@ -35,7 +35,7 @@ class Ui_MainWindow(object):
         self.input_name.setObjectName("input_name")
         self.input_score1 = QtWidgets.QLineEdit(parent=self.centralwidget)
         self.input_score1.setGeometry(QtCore.QRect(90, 140, 50, 20))
-        self.input_score1.setMaxLength(3)
+        self.input_score1.setMaxLength(6)
         self.input_score1.setObjectName("input_score1")
         self.combo_attempts = QtWidgets.QComboBox(parent=self.centralwidget)
         self.combo_attempts.setGeometry(QtCore.QRect(90, 110, 50, 20))
@@ -62,17 +62,17 @@ class Ui_MainWindow(object):
         self.input_score2 = QtWidgets.QLineEdit(parent=self.centralwidget)
         self.input_score2.setEnabled(False)
         self.input_score2.setGeometry(QtCore.QRect(90, 170, 50, 20))
-        self.input_score2.setMaxLength(3)
+        self.input_score2.setMaxLength(6)
         self.input_score2.setObjectName("input_score2")
         self.input_score3 = QtWidgets.QLineEdit(parent=self.centralwidget)
         self.input_score3.setEnabled(False)
         self.input_score3.setGeometry(QtCore.QRect(90, 200, 50, 20))
-        self.input_score3.setMaxLength(3)
+        self.input_score3.setMaxLength(6)
         self.input_score3.setObjectName("input_score3")
         self.input_score4 = QtWidgets.QLineEdit(parent=self.centralwidget)
         self.input_score4.setEnabled(False)
         self.input_score4.setGeometry(QtCore.QRect(90, 230, 50, 20))
-        self.input_score4.setMaxLength(3)
+        self.input_score4.setMaxLength(6)
         self.input_score4.setReadOnly(False)
         self.input_score4.setClearButtonEnabled(False)
         self.input_score4.setObjectName("input_score4")
@@ -112,6 +112,7 @@ class Ui_MainWindow(object):
         self.label_student_info.setAlignment(QtCore.Qt.AlignmentFlag.AlignLeading|QtCore.Qt.AlignmentFlag.AlignLeft|QtCore.Qt.AlignmentFlag.AlignTop)
         self.label_student_info.setObjectName("label_student_info")
         self.button_edit = QtWidgets.QPushButton(parent=self.centralwidget)
+        self.button_edit.setEnabled(False)
         self.button_edit.setGeometry(QtCore.QRect(20, 480, 81, 23))
         self.button_edit.setObjectName("button_edit")
         MainWindow.setCentralWidget(self.centralwidget)
@@ -156,15 +157,9 @@ class Ui_MainWindow(object):
         self.label_assignment.setText(_translate("MainWindow", "Assignment:"))
         self.combo_assignment.setCurrentText(_translate("MainWindow", "Select Assignment"))
         self.combo_assignment.setItemText(0, _translate("MainWindow", "Select Assignment"))
-        self.label_assignment_details.setText(_translate("MainWindow", "Assignment: Test 1\n"
-"Average Score: 80/100\n"
-"Average Attempts: 2.2"))
         self.combo_student.setCurrentText(_translate("MainWindow", "Select Student"))
         self.combo_student.setItemText(0, _translate("MainWindow", "Select Student"))
         self.label_max_score.setText(_translate("MainWindow", "Max Score:"))
-        self.label_student_info.setText(_translate("MainWindow", "Name: Jim Bob\n"
-"Current Grade: 95.00% (A)\n"
-"Test 1: 65 80 99 -- (99/100)"))
         self.button_edit.setText(_translate("MainWindow", "Edit Entry"))
 
 

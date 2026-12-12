@@ -3,6 +3,7 @@ from re import search
 
 from PyQt6.QtWidgets import *
 
+from grading import get_letter
 from gui import *
 
 
@@ -15,11 +16,29 @@ class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setupUi(self)
+
+        self.initialize = True
         self.read_grades() # Initialize data
         self.save_file = 'gradebook.csv'
-        self.combo_attempts.currentIndexChanged.connect(
-            lambda : self.update_combo_attempts()) # Check number of attempts
+        self.update_combo_assignments()
+        self.update_combo_students()
+        self.initialize = False
+        self.editing = False
+
+        self.combo_attempts.currentIndexChanged.connect( # Check number of attempts
+            lambda : self.update_combo_attempts() 
+        ) 
         self.button_save.clicked.connect(lambda : self.write_grade()) # Save Button to CSV
+        self.combo_assignment.currentIndexChanged.connect( # Check selected assignment
+            lambda : self.load_assignment()
+        )
+        self.combo_assignment.currentIndexChanged.connect(
+            lambda : self.load_student()
+        )
+        self.combo_student.currentIndexChanged.connect( # Check selected student
+            lambda : self.load_student()
+        )
+        self.button_edit.clicked.connect(lambda : self.edit_entry())
 
 
     def update_combo_attempts(self) -> None:
@@ -83,19 +102,24 @@ class Logic(QMainWindow, Ui_MainWindow):
                     if row[0] == 'Assignment Name':
                         entry_assignment = row[1]
                         entry_max_score = int(row[3])
-                        self.data[entry_assignment] = {'Max Score' : entry_max_score}
+                        self.data[entry_assignment] = {
+                            'Max Sc0re' : entry_max_score,
+                            'T0p Score' : 0
+                            }
                         self.students['Total Points'] += entry_max_score
                         continue
                     
                     # Student Information
                     student = row[0]
-                    grades = [num if type(num) == str else float(num) for num in row[1:]]
+                    grades = [num if (num == 'EC') or (num == '--') else float(num) for num in row[1:]]
                     self.data[entry_assignment][student] = grades
-                    best_score = row[5]
+                    best_score = float(row[5])
+                    self.data[entry_assignment]['T0p Score'] = max(self.data[entry_assignment]['T0p Score'], best_score)
                     if student in self.students:
-                        self.students[student] += best_score
+                        self.students[student] += float(best_score)
                     else:
-                        self.students[student] = best_score
+                        self.students[student] = float(best_score)
+                    
 
         except FileNotFoundError:
             font = QtGui.QFont()
@@ -114,7 +138,8 @@ class Logic(QMainWindow, Ui_MainWindow):
         :raises TypeError: If assignment is empty
         :raises TypeError: If max score is empty
         :raises ValueError: If max score is not positive int
-        :raises ValueError: If input scores are not positive ints
+        :raises ValueError: If input scores are not positive (aggresively handled)
+        :raises ValueError: If Input scores are greater than the max score
         '''
         # Check and save assignment input
         self.assignment = self.input_assignment.text().strip()
@@ -146,6 +171,8 @@ class Logic(QMainWindow, Ui_MainWindow):
         
         if self.max_score == self.students['Total Points'] == 0:
             self.error_text = 'Add Assignments Before Extra Credit'
+            self.input_assignment.setFocus()
+            raise ValueError
 
         # Check and save name input
         self.name = self.input_name.text().strip()
@@ -160,7 +187,7 @@ class Logic(QMainWindow, Ui_MainWindow):
             raise TypeError()
 
         ' '.join(self.name.split())
-        self.name.title()
+        self.name = self.name.title()
 
         # Check and save score inputs
         self.score1 = self.input_score1.text().strip()
@@ -179,8 +206,7 @@ class Logic(QMainWindow, Ui_MainWindow):
                 self.input_score1.setFocus()
                 raise ValueError
 
-        self.combo_index = self.combo_attempts.currentIndex()
-        if self.combo_index > 0:
+        if self.combo_attempts.currentIndex() > 0:
             self.score2 = self.input_score2.text().strip()
             try:
                 self.score2 = float(self.score2)
@@ -196,7 +222,7 @@ class Logic(QMainWindow, Ui_MainWindow):
                     self.input_score2.setFocus()
                     raise ValueError
 
-            if self.combo_index > 1:
+            if self.combo_attempts.currentIndex() > 1:
                 self.score3 = self.input_score3.text().strip()
                 try:
                     self.score3 = float(self.score3)
@@ -212,7 +238,7 @@ class Logic(QMainWindow, Ui_MainWindow):
                         self.input_score3.setFocus()
                         raise ValueError
 
-                if self.combo_index == 3:
+                if self.combo_attempts.currentIndex() == 3:
                     self.score4 = self.input_score4.text().strip()
                     try:
                         self.score4 = float(self.score4)
@@ -228,22 +254,24 @@ class Logic(QMainWindow, Ui_MainWindow):
                             self.input_score4.setFocus()
                             raise ValueError
                 else:
-                    self.score4 = '-'
+                    self.score4 = '--'
 
             else:
-                self.score3 = '-'
-                self.score4 = '-'
+                self.score3 = '--'
+                self.score4 = '--'
 
         else:
-            self.score2 = '-'
-            self.score3 = '-'
-            self.score4 = '-'
+            self.score2 = '--'
+            self.score3 = '--'
+            self.score4 = '--'
 
         self.scores = [self.score1, self.score2, self.score3, self.score4]
         scores_check = [num for num in self.scores if type(num) != str]
         self.best_score = max(scores_check)
+
         if self.max_score > 0:
             self.percentage = self.best_score / self.max_score * 100
+
         else:
             self.percentage = 'EC'
 
@@ -273,12 +301,15 @@ class Logic(QMainWindow, Ui_MainWindow):
 
         self.read_grades()
 
+        if not (self.name in self.students):
+            self.combo_student.addItem(self.name)
+
         # Check if assignment max score is updated
         if self.assignment in self.data:
-            stored_max = self.data[self.assignment]['Max Score']
+            stored_max = self.data[self.assignment]['Max Sc0re']
             if stored_max != self.max_score:
                 for student in self.data[self.assignment]:
-                    if student == 'Max Score':
+                    if student == 'Max Sc0re':
                         self.data[self.assignment][student] = self.max_score
                     elif self.max_score > 0:
                         percentage = self.data[self.assignment][student][4] / self.max_score * 100
@@ -287,19 +318,20 @@ class Logic(QMainWindow, Ui_MainWindow):
                         self.data[self.assignment][student][5] = 'EC'
         else:
             self.data[self.assignment] = {}
+            self.combo_assignment.addItem(self.assignment)
 
-        self.data[self.assignment]['Max Score'] = self.max_score
+        self.data[self.assignment]['Max Sc0re'] = self.max_score
         self.data[self.assignment][self.name] = [self.score1, self.score2, self.score3, self.score4, self.best_score, self.percentage]
 
         with open(self.save_file, 'w', newline='') as file:
             writer = csv.writer(file)
 
             for assignment, details in self.data.items():
-                assignment_header = ['Assignment Name', assignment, 'Max Score', details['Max Score']]
+                assignment_header = ['Assignment Name', assignment, 'Max Sc0re', details['Max Sc0re']]
                 writer.writerow(assignment_header)
 
                 for student, grade in details.items():
-                    if student == 'Max Score':
+                    if student == 'Max Sc0re' or student == 'T0p Score':
                         continue
                     else:
                         grade.insert(0, student)
@@ -318,15 +350,196 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.label_info.setStyleSheet('color:  green')
         self.label_info.setText('Save Successful')
         self.input_name.setFocus()
+        self.load_assignment()
+        self.load_student()
 
-    
-    def load_student(self):
+
+    def update_combo_assignments(self) -> None:
+        if self.initialize:
+            for assignment in self.data:
+                self.combo_assignment.addItem(assignment)
+        
+        else:
+            self.combo_assignment.addItem(self.assignment)
+
+
+    def update_combo_students(self):
+        if self.initialize:
+            for student in self.students:
+                if student == 'Total Points':
+                    continue
+                else:
+                    self.combo_student.addItem(student)
+        
+        else:
+            self.combo_student.addItem(self.name)
+
+
+    def load_assignment(self) -> None:
+        '''
+        Display assignment stats under the associated drop down
+        '''
         self.read_grades()
+        if self.combo_assignment.currentIndex() == 0:
+            self.label_assignment_details.setText('')
+            self.button_edit.setEnabled(False)
+
+        else:
+            self.button_edit.setEnabled(True)
+            self.selected_assignment = self.combo_assignment.currentText()
+            num_students = len(self.data[self.selected_assignment]) - 2
+            class_points = 0
+
+            for student in self.data[self.selected_assignment]:
+                if student == 'Max Sc0re':
+                    self.selected_max_score = self.data[self.selected_assignment]['Max Sc0re']
+
+                elif student != 'T0p Score':
+                    best_score = self.data[self.selected_assignment][student][4]
+                    class_points += float(best_score)
+
+            average_score = class_points / num_students if num_students > 0 else 0
+
+            if self.selected_max_score > 0:
+                fraction = f'{average_score:.1f}/{self.selected_max_score}'
+                percent = f'{average_score / self.selected_max_score * 100:.2f}%'
+                
+            else:
+                fraction = f'+{average_score:.1f}'
+                percent = 'EC'
+            self.label_assignment_details.setText(
+                f'Assignment: {self.selected_assignment}\n'
+                f'Average Score: {fraction} ({percent})\n'
+                '(Does not Include Missing Assignments)'
+            )
 
 
-    def load_assignment(self):
+    def load_student(self) -> None:
+        '''
+        Display student grade information when selected in the drop down menu
+        '''
         self.read_grades()
+        if self.combo_student.currentIndex() == 0:
+            self.label_student_info.setText('')
+        else:
+            self.selected_student = self.combo_student.currentText()
+            max_points = self.students['Total Points']
+            percent = float(self.students[self.selected_student]) / max_points
+            current_grade = f'{percent * 100:.2f}% ({get_letter(percent)})'
+            student_info = f'Name: {self.selected_student}\nCurrent Grade: {current_grade}\n'
+
+            if self.combo_assignment.currentIndex() != 0:
+                max_score = self.data[self.selected_assignment]['Max Sc0re']
+                student_assignment_info = f'{self.selected_assignment} ({max_score} Points): '
+
+                if self.selected_student in self.data[self.selected_assignment]:
+                    is_missing = False
+                    scores = self.data[self.selected_assignment][self.selected_student]
+                    
+
+                    for score in scores[:4] + scores[5:]:
+                        if type(score) == str:
+                            student_assignment_info += f'{score} '
+                        else: 
+                            student_assignment_info += f'{score:.2f} '
+                
+                else:
+                    is_missing = True
+                    student_assignment_info = f'{self.selected_assignment} ({max_score} Points): Missing!'
+                
+                student_info += student_assignment_info[:-1]
+                if not is_missing:
+                    student_info += '%' 
+            self.label_student_info.setText(student_info)
 
 
-    def edit_entry(self):
-        pass
+    def edit_entry(self) -> None:
+        '''
+        Edit assignment/student entries shown from drop down menus
+        '''
+        self.editing = True
+        
+        self.label_info.setStyleSheet('')
+        font = QtGui.QFont()
+        font.setItalic(True)
+        self.label_info.setFont(font)
+        self.label_info.setText('EDITING ENTRY')
+
+        self.input_assignment.setText(self.selected_assignment)
+        self.input_max_score.setText(str(self.selected_max_score))
+
+        if self.combo_student.currentIndex() != 0:
+            self.input_name.setText(self.selected_student)
+            
+
+            self.combo_attempts.setCurrentIndex(0)
+
+            self.input_score1.setText('')
+            self.input_score2.setText('')
+            self.input_score3.setText('')
+            self.input_score4.setText('')
+
+            if self.selected_student in self.data[self.selected_assignment]:
+                attempts = []
+                for score in self.data[self.selected_assignment][self.selected_student][0:4]:
+                    if type(score) == float:
+                        attempts.append(score)
+
+
+                if len(attempts) >= 1:
+                    self.combo_attempts.setCurrentIndex(0)
+                    self.input_score1.setText(str(attempts[0]))
+                if len(attempts) >= 2:
+                    self.combo_attempts.setCurrentIndex(1)
+                    self.input_score2.setText(str(attempts[1]))
+                if len(attempts) >= 3:
+                    self.combo_attempts.setCurrentIndex(2)
+                    self.input_score2.setText(str(attempts[2]))
+                if len(attempts) == 4:
+                    self.combo_attempts.setCurrentIndex(3)
+                    self.input_score2.setText(str(attempts[3]))
+
+        if self.editing:        
+            if int(self.input_max_score.text()) != self.selected_max_score:
+                if len(self.input_max_score.text()) == 0:
+                    self.error_text = 'Input Max Score. Use 0 for Extra Credit.'
+                    font = QtGui.QFont()
+                    font.setBold(True)
+                    self.label_info.setFont(font)
+                    self.label_info.setStyleSheet('color: red')
+                    self.label_info.setText(self.error_text)
+                    self.read_grades()
+                    self.input_max_score.setFocus()
+
+                if int(self.input_max_score.text()) < 0:
+                    self.error_text = 'Max Score Must be Positive'
+                    font = QtGui.QFont()
+                    font.setBold(True)
+                    self.label_info.setFont(font)
+                    self.label_info.setStyleSheet('color: red')
+                    self.label_info.setText(self.error_text)
+                    self.read_grades()
+                    self.input_max_score.setFocus()
+
+                self.data[self.selected_assignment]['Max Sc0re'] = int(self.input_max_score.text())
+
+            assignment = self.input_assignment.text().strip()
+            if len(assignment) == 0:
+                self.error_text = 'Input Assignment Name'
+                font = QtGui.QFont()
+                font.setBold(True)
+                self.label_info.setFont(font)
+                self.label_info.setStyleSheet('color: red')
+                self.label_info.setText(self.error_text)
+                self.read_grades()
+                self.input_max_score.setFocus()
+
+            assignment = assignment.split()
+            assignment = [word.title() if word[0].isalpha() else word for word in assignment[:]]
+            assignment = ' '.join(assignment)
+            
+            if assignment != self.selected_assignment:
+                self.data[assignment] = self.data[self.selected_assignment]
+
+            del self.data[self.selected_assignment]
+        
